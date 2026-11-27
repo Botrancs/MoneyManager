@@ -6,4 +6,4 @@ const { tokenCheck } = require('../utils/jwt');
 
 
 
-module.export = router;
+module.exports = router;
