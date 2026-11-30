@@ -1,0 +1,50 @@
+@host = http://localhost
+
+@port = 3000
+
+@server = {{host}}:{{port}}
+
+@token = {{login.response.body.token}}
+
+### Register a new user
+
+POST {{server}}/auth/register
+Content-Type: application/json
+
+{
+    "name": "Teszt Elek",
+    "email": "tesztelek@gmail.com",
+    "password": "TitkosJelszo2026!",
+    "confirm": "TitkosJelszo2026!"
+}
+
+### Login
+
+# @name login
+POST {{server}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "tesztelek@gmail.com",
+    "password": "TitkosJelszo2026!"
+}
+
+### Get profile
+
+GET {{server}}/auth/profile
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### Update profile
+
+PUT {{server}}/auth/profile
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Teszt Elek",
+    "email": "tesztelek@gmail.com",
+    "oldPassword": "TitkosJelszo2026!",
+    "newPassword": "TitkosJelszo2026?",
+    "confirmNewPassword": "TitkosJelszo2026?"
+}
