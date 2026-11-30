@@ -1,0 +1,50 @@
+@host = http://localhost
+@port = 3000
+@server = {{host}}:{{port}}
+@token = {{login.response.body.token}}
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin",
+    "password": "admin"
+}
+
+### GET all wallets of user
+GET {{server}}/api/wallets
+Authorization: Bearer {{token}}
+
+### GET specific wallets of user by ID
+GET {{server}}/api/wallets/1
+Authorization: Bearer {{token}}
+
+### POST create new wallet
+POST {{server}}/api/wallets
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Savings",
+    "description": "Where I keep my savings :D",
+    "currency": "HUF",
+    "opening_balance": "12345.67"
+}
+
+### POST update wallet by ID
+POST {{server}}/api/wallets/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Savings",
+    "description": "Where I keep my savings :D",
+    "currency": "RSD",
+    "opening_balance": "76543.21"
+}
+
+### DELETE wallet by ID
+DELETE {{server}}/api/wallets/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
