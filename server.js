@@ -19,19 +19,19 @@ app.use(express.json());
 app.use(express.urlencoded({extended: true}));
 
 // -------
-app.get('/', (_req, res) => {
+app.get('/api/', (_req, res) => {
     res.send('Welcome to the Money Manager API!');
 });
 
 // --- Routes ---
-app.use('/auth', authRoutes);
-app.use('/calendar', calendarRoutes);
-app.use('/category', categoryRoutes);
-app.use('/recur', recurringRoutes);
-app.use('/stat', statsRoutes);
-app.use('/transac', transactionRoutes);
-app.use('/transfer', transferRoutes);
-app.use('/wallet', walletRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/calendar', calendarRoutes);
+app.use('/api/category', categoryRoutes);
+app.use('/api/recur', recurringRoutes);
+app.use('/api/stat', statsRoutes);
+app.use('/api/transac', transactionRoutes);
+app.use('/api/transfer', transferRoutes);
+app.use('/api/wallets', walletRoutes);
 
 app.listen(process.env.APP_PORT, () => {
     console.log(`Server is running on http://localhost:${process.env.APP_PORT}`);
