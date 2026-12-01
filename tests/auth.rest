@@ -8,7 +8,7 @@
 
 ### Register a new user
 
-POST {{server}}/auth/register
+POST {{server}}/api/auth/register
 Content-Type: application/json
 
 {
@@ -21,23 +21,23 @@ Content-Type: application/json
 ### Login
 
 # @name login
-POST {{server}}/auth/login
+POST {{server}}/api/auth/login
 Content-Type: application/json
 
 {
     "email": "tesztelek@gmail.com",
-    "password": "TitkosJelszo2026!"
+    "password": "TitkosJelszo2026?"
 }
 
 ### Get profile
 
-GET {{server}}/auth/profile
+GET {{server}}/api/auth/profile
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 ### Update profile
 
-PUT {{server}}/auth/profile
+PUT {{server}}/api/auth/profile
 Content-Type: application/json
 Authorization: Bearer {{token}}
 

@@ -1,0 +1,60 @@
+@host = http://localhost
+
+@port = 3000
+
+@server = {{host}}:{{port}}
+
+@token = {{login.response.body.token}}
+
+### Login
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "tesztelek@gmail.com",
+    "password": "TitkosJelszo2026?"
+}
+
+### get all categories
+
+GET {{server}}/api/category
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### get category by id
+
+GET {{server}}/api/category/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### create category
+
+POST {{server}}/api/category
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Check",
+    "type": "income",
+    "color": "blue",
+    "icon": "test-icon"
+}
+
+### update category
+PUT {{server}}/api/category/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "name": "Bonus",
+    "type": "expense",
+    "color": "red",
+    "icon": "updated-icon"
+}
+
+### delete category
+DELETE {{server}}/api/category/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
