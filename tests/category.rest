@@ -19,19 +19,19 @@ Content-Type: application/json
 
 ### get all categories
 
-GET {{server}}/api/category
+GET {{server}}/api/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 ### get category by id
 
-GET {{server}}/api/category/1
+GET {{server}}/api/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 ### create category
 
-POST {{server}}/api/category
+POST {{server}}/api/categories
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -43,7 +43,7 @@ Authorization: Bearer {{token}}
 }
 
 ### update category
-PUT {{server}}/api/category/1
+PUT {{server}}/api/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
@@ -55,6 +55,6 @@ Authorization: Bearer {{token}}
 }
 
 ### delete category
-DELETE {{server}}/api/category/1
+DELETE {{server}}/api/categories/1
 Content-Type: application/json
 Authorization: Bearer {{token}}

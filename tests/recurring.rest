@@ -1,0 +1,83 @@
+@host = http://localhost
+
+@port = 3000
+
+@server = {{host}}:{{port}}
+
+@token = {{login.response.body.token}}
+
+### Login
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "tesztelek@gmail.com",
+    "password": "TitkosJelszo2026?"
+}
+
+### get recurring transactions
+
+GET {{server}}/api/recurring
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### add recurring transaction
+
+POST {{server}}/api/recurring
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+{
+    "wallet_ID": 1,
+    "category_ID": 1,
+    "type": "income",
+    "amount": 4500,
+    "note": "Spotify subscription",
+    "frequency": "monthly",
+    "start_date": "2026-11-15",
+    "end_date": null
+}
+
+### update recurring transaction
+
+PUT {{server}}/api/recurring
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+{
+    "ID": 1,
+    "wallet_ID": 1,
+    "category_ID": 1,
+    "type": "expense",
+    "amount": 5500,
+    "note": "Emelt díjas előfizetés",
+    "frequency": "monthly",
+    "next_due_date": "2026-12-15",
+    "end_date": "2027-12-15"
+}
+
+### delete recurring transaction
+
+DELETE {{server}}/api/recurring
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+
+{
+    "ID": 2
+}
+
+### change status of recurring transaction
+
+PATCH {{server}}/api/recurring/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "ID": 1,
+    "is_active": false
+}

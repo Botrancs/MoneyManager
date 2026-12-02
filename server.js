@@ -26,11 +26,11 @@ app.get('/api/', (_req, res) => {
 // --- Routes ---
 app.use('/api/auth', authRoutes);
 app.use('/api/calendar', calendarRoutes);
-app.use('/api/category', categoryRoutes);
-app.use('/api/recur', recurringRoutes);
-app.use('/api/stat', statsRoutes);
-app.use('/api/transac', transactionRoutes);
-app.use('/api/transfer', transferRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/recurring', recurringRoutes);
+app.use('/api/statistics', statsRoutes);
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/transfers', transferRoutes);
 app.use('/api/wallets', walletRoutes);
 
 app.listen(process.env.APP_PORT, () => {
