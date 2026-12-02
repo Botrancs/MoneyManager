@@ -46,7 +46,7 @@ router.post('/', tokenCheck ,(req, res) => {
         }
 
         if (results.length != 0) {
-            return res.status(404).json({error: 'Wallet already exists with that name.'});
+            return res.status(409).json({error: 'Wallet already exists with that name.'});
         }
 
         db.query('INSERT INTO wallets (user_ID, name, description, currency, opening_balance) VALUES (?, ?, ?, ?, ?)', [req.user.ID, name, description, currency, opening_balance], (err1, _results) => {
