@@ -3,13 +3,13 @@ const express = require('express');
 const cors = require('cors');
 
 const authRoutes = require('./routes/auth_routes');
-const calendarRoutes = require('./routes/calendar_routes');
-const categoryRoutes = require('./routes/category_routes');
-const recurringRoutes = require('./routes/recurring_routes');
-const statsRoutes = require('./routes/stats_routes');
-const transactionRoutes = require('./routes/transaction_routes');
-const transferRoutes = require('./routes/transfer_routes');
-const walletRoutes = require('./routes/wallet_routes');
+const calendarRoutes = require('./routes/money_routes/calendar_routes');
+const categoryRoutes = require('./routes/money_routes/category_routes');
+const recurringRoutes = require('./routes/money_routes/recurring_routes');
+const statsRoutes = require('./routes/money_routes/stats_routes');
+const transactionRoutes = require('./routes/money_routes/transaction_routes');
+const transferRoutes = require('./routes/money_routes/transfer_routes');
+const walletRoutes = require('./routes/money_routes/wallet_routes');
 
 const app = express();
 
