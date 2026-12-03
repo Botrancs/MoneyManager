@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-var db = require('../utils/db');
-const { tokenCheck } = require('../utils/jwt');
+var db = require('../../utils/db');
+const { tokenCheck } = require('../../utils/jwt');
 const moment = require('moment');
 
 const validFrequencies = ['daily', 'weekly', 'monthly', 'yearly'];

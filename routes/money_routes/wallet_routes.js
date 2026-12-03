@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-var db = require('../utils/db');
-const { tokenCheck } = require('../utils/jwt');
+var db = require('../../utils/db');
+const { tokenCheck } = require('../../utils/jwt');
 
 router.get('/', tokenCheck ,(req, res) => {
     db.query('SELECT * FROM wallets WHERE user_ID=?', [req.user.ID], (err, results) => {

@@ -1,0 +1,24 @@
+@host = http://localhost
+@port = 3000
+@server = {{host}}:{{port}}
+@token = {{login.response.body.token}}
+
+### Login
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "tesztelek@gmail.com",
+    "password": "TitkosJelszo2026?"
+}
+
+### 1. get calendar for a time
+GET {{server}}/api/calendar?start=2026-11-01&end=2026-12-31
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+### 2. get calendar for a day
+GET {{server}}/api/calendar?start=2026-12-03&end=2026-12-03
+Content-Type: application/json
+Authorization: Bearer {{token}}
