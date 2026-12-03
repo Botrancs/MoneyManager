@@ -1,0 +1,34 @@
+@host = http://localhost
+@port = 3000
+@server = {{host}}:{{port}}
+@token = {{login.response.body.token}}
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin",
+    "password": "admin"
+}
+
+### GET all transfers of user
+GET {{server}}/api/transfers
+Authorization: Bearer {{token}}
+
+### POST create new transfer
+POST {{server}}/api/transfers
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "fromWalletID": "1",
+    "toWalletID": "1",
+    "sentAmount": "12345",
+    "recievedAmount": "12345"
+}
+
+### DELETE transfer by ID
+DELETE {{server}}/api/transfers/1
+Content-Type: application/json
+Authorization: Bearer {{token}}

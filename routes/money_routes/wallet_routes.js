@@ -59,7 +59,7 @@ router.post('/', tokenCheck ,(req, res) => {
     });
 });
 
-router.post('/:id', tokenCheck ,(req, res) => {
+router.put('/:id', tokenCheck ,(req, res) => {
     const walletID = req.params.id;
     const {name, description, currency, opening_balance} = req.body;
 

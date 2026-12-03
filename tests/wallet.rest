@@ -32,8 +32,8 @@ Authorization: Bearer {{token}}
     "opening_balance": "12345.67"
 }
 
-### POST update wallet by ID
-POST {{server}}/api/wallets/1
+### PUT update wallet by ID
+PUT {{server}}/api/wallets/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
