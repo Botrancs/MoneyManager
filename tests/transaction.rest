@@ -1,0 +1,50 @@
+@host = http://localhost
+@port = 3000
+@server = {{host}}:{{port}}
+@token = {{login.response.body.token}}
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin",
+    "password": "admin"
+}
+
+### GET all transactions of user
+GET {{server}}/api/transactions
+Authorization: Bearer {{token}}
+
+### GET specific transactions of user by ID
+GET {{server}}/api/transactions/1
+Authorization: Bearer {{token}}
+
+### POST create new transaction
+POST {{server}}/api/transactions
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "walletID": "1", 
+    "categoryID": "1", 
+    "type": "income", 
+    "amount": "12345"
+}
+
+### PUT update transactions by ID
+PUT {{server}}/api/transactions/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "walletID": "1", 
+    "categoryID": "1", 
+    "type": "expense", 
+    "amount": "54321"
+}
+
+### DELETE wallet by ID
+DELETE {{server}}/api/transactions/1
+Content-Type: application/json
+Authorization: Bearer {{token}}

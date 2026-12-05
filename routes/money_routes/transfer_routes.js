@@ -37,12 +37,22 @@ router.post('/', tokenCheck ,(req, res) => {
             return res.status(403).json({error: 'Access denied, wallet is not yours!'});
         }
 
-        db.query('INSERT INTO transfers (fromWalletID, toWalletID, sentAmount, recievedAmount, transferDate, note) VALUES (?, ?, ?, ?, ?, ?)', [fromWalletID, toWalletID, sentAmount, recievedAmount, transferDate, note], (err, results) => {
+        db.query('SELECT * FROM wallets WHERE wallet_ID=?', [toWalletID], (err, results) => {
             if (err) {
                 return res.status(500).json({error: 'Database query error'});
             }
-    
-            return res.status(201).json({message: "Transfer created successfully!"});
+
+            if (results.length == 0) {
+                return res.status(404).json({error: 'No wallet found to transfer to!'});
+            }
+
+            db.query('INSERT INTO transfers (fromWalletID, toWalletID, sentAmount, recievedAmount, transferDate, note) VALUES (?, ?, ?, ?, ?, ?)', [fromWalletID, toWalletID, sentAmount, recievedAmount, transferDate, note], (err1, _results) => {
+                if (err1) {
+                    return res.status(500).json({error: 'Database query error'});
+                }
+        
+                return res.status(201).json({message: "Transfer created successfully!"});
+            });
         });
     });
 });
