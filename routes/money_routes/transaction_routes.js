@@ -40,7 +40,7 @@ router.get('/:id/', tokenCheck ,(req, res) => {
         const ownedWallets = results0.map(wallet => wallet.ID);
 
         if (ownedWallets.length === 0) {
-            return res.status(404).json({error: 'Transaction not found!'});
+            return res.status(404).json({error: 'No wallets found tied to user!'});
         }
 
         db.query('SELECT * FROM transactions WHERE wallet_ID IN (?) AND ID=?', [ownedWallets, transID], (err, results) => {

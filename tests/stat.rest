@@ -1,0 +1,37 @@
+@host = http://localhost
+@port = 3000
+@server = {{host}}:{{port}}
+@token = {{login.response.body.token}}
+
+# @name login
+POST {{server}}/api/auth/login
+Content-Type: application/json
+
+{
+    "email": "admin",
+    "password": "admin"
+}
+
+### GET statistics summary for user
+GET {{server}}/api/statistics/summary
+Authorization: Bearer {{token}}
+
+### GET statistics summary for user by each month
+GET {{server}}/api/statistics/monthly
+Authorization: Bearer {{token}}
+
+### GET statistics summary for user by category
+GET {{server}}/api/statistics/categories
+Authorization: Bearer {{token}}
+
+### GET statistics summary for user by balance history
+GET {{server}}/api/statistics/balance-history
+Authorization: Bearer {{token}}
+
+### GET statistics summary for user by each wallet of user
+GET {{server}}/api/statistics/wallets
+Authorization: Bearer {{token}}
+
+### GET statistics summary of biggest expenses by user
+GET {{server}}/api/statistics/top-expenses
+Authorization: Bearer {{token}}
