@@ -37,14 +37,23 @@ Authorization: Bearer {{token}}
 
 ### Update profile
 
-PUT {{server}}/api/auth/profile
+PATCH  {{server}}/api/auth/profile
 Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
     "name": "Teszt Elek",
-    "email": "tesztelek@gmail.com",
-    "oldPassword": "TitkosJelszo2026!",
-    "newPassword": "TitkosJelszo2026?",
-    "confirmNewPassword": "TitkosJelszo2026?"
+    "email": "tesztelek@gmail.com"
+}
+
+### Changepass
+
+PATCH  {{server}}/api/auth/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "oldPassword": "Jelszo2026!",
+    "newPassword": "Jelszo2026?",
+    "confirmNewPassword": "Jelszo2026?"
 }

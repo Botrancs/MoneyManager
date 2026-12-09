@@ -89,69 +89,84 @@ router.get('/profile', tokenCheck, (req, res) => {
 });
 
 // Update Profile
-router.put('/profile', tokenCheck, (req, res) => {
-    let data = req.body;
+router.patch('/profile', tokenCheck, (req, res) => {
     const userId = req.user.ID;
+    const { name, email } = req.body;
 
-    if (!data.name || !data.email || !data.oldPassword || !data.newPassword || !data.confirmNewPassword) {
-        return res.status(400).json({ error: 'Missing required fields!' });
+    if (!name || !email) {
+        return res.status(400).json({ error: 'Missing required fields! (name, email)' });
     }
 
-    if (data.newPassword) {
-        if (!data.newPassword.match(passwordRegex)) {
-            return res.status(400).json({ 
-                error: 'The new password must contain at least one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&) and be between 8 and 20 characters long.' 
-            });
-        }
+    db.query(
+        `SELECT ID FROM users WHERE email = ? AND ID != ?`,
+        [email, userId],
+        (err, existing) => {
+            if (err) {
+                return res.status(500).json({ error: 'Database error: ' + err.message });
+            }
 
-        if (data.newPassword != data.confirmNewPassword) {
-            return res.status(400).json({ error: 'The passwords do not match!' });
+            if (existing.length > 0) {
+                return res.status(409).json({ error: 'This e-mail is already in use by another account!' });
+            }
+
+            db.query(
+                `UPDATE users SET name = ?, email = ? WHERE ID = ?`,
+                [name, email, userId],
+                (err) => {
+                    if (err) {
+                        return res.status(500).json({ error: 'Database error: ' + err.message });
+                    }
+
+                    return res.status(200).json({
+                        message: 'Profile updated successfully!',
+                        user: { ID: userId, name, email }
+                    });
+                }
+            );
         }
+    );
+});
+
+// Changepass
+router.patch('/password', tokenCheck, (req, res) => {
+    const userId = req.user.ID;
+    const { oldPassword, newPassword, confirmNewPassword } = req.body;
+
+    if (!oldPassword || !newPassword || !confirmNewPassword) {
+        return res.status(400).json({ error: 'Missing required fields! (oldPassword, newPassword, confirmNewPassword)' });
     }
 
+    if (newPassword !== confirmNewPassword) {
+        return res.status(400).json({ error: 'The new passwords do not match!' });
+    }
 
-    db.query(`SELECT * FROM users WHERE email = ? AND ID != ?`, [data.email, userId], (err, results) => {
+    if (!passwordRegex.test(newPassword)) {
+        return res.status(400).json({
+            error: 'New password must be 8-20 characters long and contain uppercase, lowercase, number and special character!'
+        });
+    }
+
+    db.query(`SELECT password FROM users WHERE ID = ? AND password = SHA1(?)`, [userId, oldPassword], (err, results) => {
         if (err) {
             return res.status(500).json({ error: 'Database error: ' + err.message });
         }
 
-        if (results.length > 0) {
-            return res.status(409).json({ error: 'This e-mail is already registered!' });
+        if (results.length === 0) {
+            return res.status(400).json({ error: 'Old password is incorrect!' });
         }
 
-        db.query(`SELECT password FROM users WHERE ID = ?`, [userId], (err, results) => {
-            if(err)
-            {
-                return res.status(500).json({error: 'Database error' + err.message})
-            }
+            db.query(`UPDATE users SET password = SHA1(?) WHERE ID = ?`, [newPassword, userId], (err, results) => 
+                {
+                    if (err) {
+                        return res.status(500).json({ error: 'Database error: ' + err.message });
+                    }
 
-            if (results.length === 0)
-            {
-                return res.status(404).json({error: 'User not found!'});
-            }
-
-            let sql = `UPDATE users SET name = ?, email = ? WHERE ID = ?`;
-            let params = [data.name, data.email, userId];
-
-            if (data.newPassword) {
-                if (SHA1(data.oldPassword) !== results[0].password) {
-                    return res.status(401).json({ error: 'Incorrect old password!' });
+                    return res.status(200).json({ message: 'Password updated successfully!' });
                 }
-
-                sql = `UPDATE users SET name = ?, email = ?, password = ? WHERE ID = ?`;
-                params = [data.name, data.email, SHA1(data.newPassword), userId];
-            }
-
-            db.query(sql, params, (err) => {
-                if (err) {
-                    return res.status(500).json({ error: 'Database error: ' + err.message });
-                }
-
-                return res.status(200).json({ message: 'Profile updated successfully!' });
-            });
-        });
+            );
     });
 });
+
 
 
 module.exports = router;
