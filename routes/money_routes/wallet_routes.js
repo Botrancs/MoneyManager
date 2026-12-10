@@ -34,9 +34,10 @@ router.get('/:id/', tokenCheck ,(req, res) => {
 });
 
 router.post('/', tokenCheck ,(req, res) => {
-    const {name, description, currency, opening_balance} = req.body
+    const {name, currency, opening_balance} = req.body;
+    const description = req.body.description ? req.body.description : 'NULL';
 
-    if (!name || !description || !currency || !opening_balance) {
+    if (!name || !currency || (!opening_balance && opening_balance != '0')) {
         return res.status(400).json({error: 'Missing required fields'});
     }
 
@@ -61,9 +62,10 @@ router.post('/', tokenCheck ,(req, res) => {
 
 router.put('/:id', tokenCheck ,(req, res) => {
     const walletID = req.params.id;
-    const {name, description, currency, opening_balance} = req.body;
+    const {name, currency, opening_balance} = req.body;
+    const description = req.body.description ? req.body.description : 'NULL';
 
-    if (!walletID || !name || !description || !currency || !opening_balance) {
+    if (!walletID || !name || !currency || (!opening_balance && opening_balance != '0')) {
         return res.status(400).json({error: 'Missing required fields'});
     }
 
