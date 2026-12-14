@@ -114,4 +114,66 @@ router.delete('/:id', tokenCheck ,(req, res) => {
     });
 });
 
+router.get('/:id/balance', tokenCheck ,(req, res) => {
+    const walletID = req.params.id;
+
+    if (!walletID) {
+        return res.status(400).json({error: 'Missing required fields'});
+    }
+
+    db.query('SELECT * FROM wallets WHERE user_ID=? AND ID=?', [req.user.ID, walletID], (err, results) => {
+        if (err) {
+            return res.status(500).json({error: 'Database query error'});
+        }
+
+        if (results.length == 0) {
+            return res.status(404).json({error: 'Wallet not found'});
+        }
+
+        let walletAmount = results[0].opening_balance ? results[0].opening_balance : 0;
+
+        db.query('SELECT * FROM transactions WHERE wallet_ID=?', [walletID], (err1, results1) => {
+            if (err1) {
+                return res.status(500).json({error: 'Database query error'});
+            }
+
+            if (results1.length > 0) {
+                results1.forEach(el => {
+                    if (el.type == 'income') {
+                        walletAmount += el.amount;
+                    } else if (el.type == 'expense') {
+                        walletAmount -= el.amount;
+                    } else {}
+                });
+            }
+
+            db.query('SELECT * FROM transfers WHERE from_wallet_ID = ?', [walletID], (err2, results2) => {
+                if (err2) {
+                    return res.status(500).json({error: 'Database query error'});
+                }
+
+                if (results2.length > 0) {
+                    results2.forEach(el => {
+                        walletAmount -= el.amount;
+                    });
+                }
+
+                db.query('SELECT * FROM transfers WHERE to_wallet_ID = ?', [walletID], (err3, results3) => {
+                    if (err3) {
+                        return res.status(500).json({error: 'Database query error'});
+                    }
+
+                    if (results3.length > 0) {
+                        results3.forEach(el => {
+                            walletAmount += el.amount;
+                        });
+                    }
+
+                    return res.status(200).json({balance: walletAmount});
+                });
+            });
+        });
+    });
+});
+
 module.exports = router;
