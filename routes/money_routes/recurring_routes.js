@@ -22,7 +22,9 @@ router.get('/', tokenCheck, (req, res) => {
     const today = moment().format('YYYY-MM-DD');
 
     db.query(
-        `SELECT * FROM recurring_transactions WHERE user_ID = ? AND is_active = 1 AND next_due_date <= ?`,
+        `SELECT * FROM recurring_transactions 
+         WHERE wallet_ID IN (SELECT ID FROM wallets WHERE user_ID = ?) 
+         AND is_active = 1 AND next_due_date <= ?`,
         [userID, today],
         (err, dueItems) => {
             if (err) {
@@ -65,12 +67,16 @@ router.get('/', tokenCheck, (req, res) => {
             });
 
             setTimeout(() => {
-                db.query(`SELECT * FROM recurring_transactions WHERE user_ID = ?`, [userID], (err, allResults) => {
-                    if (err) {
-                        return res.status(500).json({ error: 'Database error: ' + err.message });
+                db.query(
+                    `SELECT * FROM recurring_transactions WHERE wallet_ID IN (SELECT ID FROM wallets WHERE user_ID = ?)`,
+                    [userID],
+                    (err, allResults) => {
+                        if (err) {
+                            return res.status(500).json({ error: 'Database error: ' + err.message });
+                        }
+                        return res.status(200).json(allResults);
                     }
-                    return res.status(200).json(allResults);
-                });
+                );
             }, 100);
         }
     );
@@ -124,11 +130,10 @@ router.post('/', tokenCheck, (req, res) => {
 
             const sql = `
                 INSERT INTO recurring_transactions 
-                (user_ID, wallet_ID, category_ID, type, amount, note, frequency, start_date, end_date, next_due_date, is_active) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+                (wallet_ID, category_ID, type, amount, note, frequency, start_date, end_date, next_due_date, is_active) 
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
             `;
             const params = [
-                userId,
                 data.wallet_ID,
                 data.category_ID,
                 data.type,
@@ -177,29 +182,34 @@ router.put('/', tokenCheck, (req, res) => {
         return res.status(400).json({ error: 'Invalid end_date format! Use YYYY-MM-DD.' });
     }
 
-    const sql = `
-        UPDATE recurring_transactions 
-        SET wallet_ID = ?, category_ID = ?, type = ?, amount = ?, note = ?, frequency = ?, end_date = ?, next_due_date = ?
-        WHERE ID = ? AND user_ID = ?
-    `;
-    const params = [
-        data.wallet_ID,
-        data.category_ID,
-        data.type,
-        data.amount,
-        data.note || null,
-        data.frequency,
-        data.end_date || null,
-        data.next_due_date,
-        data.ID,
-        userId
-    ];
-
-    db.query(sql, params, (err, results) => {
+    db.query(`SELECT ID FROM wallets WHERE ID = ? AND user_ID = ?`, [data.wallet_ID, userId], (err, walletRes) => {
         if (err) return res.status(500).json({ error: 'Database error: ' + err.message });
-        if (results.affectedRows === 0) return res.status(404).json({ error: 'Recurring transaction not found or unauthorized!' });
+        if (walletRes.length === 0) return res.status(404).json({ error: 'Wallet not found or unauthorized!' });
 
-        return res.status(200).json({ message: 'Recurring transaction updated successfully!' });
+        const sql = `
+            UPDATE recurring_transactions 
+            SET wallet_ID = ?, category_ID = ?, type = ?, amount = ?, note = ?, frequency = ?, end_date = ?, next_due_date = ?
+            WHERE ID = ? AND wallet_ID IN (SELECT ID FROM wallets WHERE user_ID = ?)
+        `;
+        const params = [
+            data.wallet_ID,
+            data.category_ID,
+            data.type,
+            data.amount,
+            data.note || null,
+            data.frequency,
+            data.end_date || null,
+            data.next_due_date,
+            data.ID,
+            userId
+        ];
+
+        db.query(sql, params, (err, results) => {
+            if (err) return res.status(500).json({ error: 'Database error: ' + err.message });
+            if (results.affectedRows === 0) return res.status(404).json({ error: 'Recurring transaction not found or unauthorized!' });
+
+            return res.status(200).json({ message: 'Recurring transaction updated successfully!' });
+        });
     });
 });
 
@@ -212,16 +222,19 @@ router.delete('/', tokenCheck, (req, res) => {
         return res.status(400).json({ error: 'Missing required field: ID!' });
     }
 
-    db.query(`DELETE FROM recurring_transactions WHERE ID = ? AND user_ID = ?`, [recurringId, userId], (err, results) => {
-        if (err) return res.status(500).json({ error: 'Database error: ' + err.message });
-        if (results.affectedRows === 0) return res.status(404).json({ error: 'Recurring transaction not found or unauthorized!' });
+    db.query(
+        `DELETE FROM recurring_transactions WHERE ID = ? AND wallet_ID IN (SELECT ID FROM wallets WHERE user_ID = ?)`,
+        [recurringId, userId],
+        (err, results) => {
+            if (err) return res.status(500).json({ error: 'Database error: ' + err.message });
+            if (results.affectedRows === 0) return res.status(404).json({ error: 'Recurring transaction not found or unauthorized!' });
 
-        return res.status(200).json({ message: 'Recurring transaction deleted successfully!' });
-    });
+            return res.status(200).json({ message: 'Recurring transaction deleted successfully!' });
+        }
+    );
 });
 
 // change status of recurring transaction
-
 router.patch('/status', tokenCheck, (req, res) => {
     const userId = req.user.ID;
     const { ID, is_active } = req.body;
@@ -237,7 +250,7 @@ router.patch('/status', tokenCheck, (req, res) => {
     const activeValue = is_active ? 1 : 0;
 
     db.query(
-        `UPDATE recurring_transactions SET is_active = ? WHERE ID = ? AND user_ID = ?`,
+        `UPDATE recurring_transactions SET is_active = ? WHERE ID = ? AND wallet_ID IN (SELECT ID FROM wallets WHERE user_ID = ?)`,
         [activeValue, ID, userId],
         (err, results) => {
             if (err) return res.status(500).json({ error: 'Database error: ' + err.message });
@@ -249,6 +262,5 @@ router.patch('/status', tokenCheck, (req, res) => {
         }
     );
 });
-
 
 module.exports = router;
