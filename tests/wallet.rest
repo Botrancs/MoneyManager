@@ -48,3 +48,6 @@ Authorization: Bearer {{token}}
 DELETE {{server}}/api/wallets/1
 Content-Type: application/json
 Authorization: Bearer {{token}}
+
+GET {{server}}/api/wallets/1/balance
+Authorization: Bearer {{token}}
