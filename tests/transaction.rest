@@ -26,8 +26,8 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "walletID": "1", 
-    "categoryID": "1", 
+    "wallet_ID": "1", 
+    "category_ID": "1", 
     "type": "income", 
     "amount": "12345"
 }
@@ -38,8 +38,8 @@ Content-Type: application/json
 Authorization: Bearer {{token}}
 
 {
-    "walletID": "1", 
-    "categoryID": "1", 
+    "wallet_ID": "1", 
+    "category_ID": "1", 
     "type": "expense", 
     "amount": "54321"
 }

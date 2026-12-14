@@ -58,9 +58,9 @@ router.get('/:id/', tokenCheck ,(req, res) => {
 });
 
 router.post('/', tokenCheck ,(req, res) => {
-    const {walletID, categoryID, type, amount, note, date, recTransID} = req.body
+    const {wallet_ID, category_ID, type, amount, note, transaction_date, recTransID} = req.body
 
-    if (!walletID || !categoryID || !type || !amount) {
+    if (!wallet_ID || !category_ID || !type || !amount) {
         return res.status(400).json({error: 'Missing required fields'});
     }
 
@@ -68,7 +68,7 @@ router.post('/', tokenCheck ,(req, res) => {
         return res.status(400).json({error: 'Incorrect transaction type!'});
     }
 
-    db.query('SELECT * FROM wallets WHERE user_ID=? AND ID=?', [req.user.ID, walletID], (err0, results0) => {
+    db.query('SELECT * FROM wallets WHERE user_ID=? AND ID=?', [req.user.ID, wallet_ID], (err0, results0) => {
         if (err0) {
             return res.status(500).json({error: 'Database query error'});
         }
@@ -77,7 +77,7 @@ router.post('/', tokenCheck ,(req, res) => {
             return res.status(404).json({error: 'Associated wallet not found!'});
         }
 
-        db.query('SELECT * FROM categories WHERE ID=?', [categoryID], (err, results) => {
+        db.query('SELECT * FROM categories WHERE ID=?', [category_ID], (err, results) => {
             if (err) {
                 return res.status(500).json({error: 'Database query error'});
             }
@@ -86,7 +86,7 @@ router.post('/', tokenCheck ,(req, res) => {
                 return res.status(404).json({error: 'Associated category not found!'});
             }
 
-            db.query('INSERT INTO transactions (wallet_ID, category_ID, type, amount, note, transaction_date, recurring_transaction_ID) VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_DATE), ?)',[walletID, categoryID, type, amount, (!note ? null : note), (date === undefined || date === null ? null : date), (!recTransID ? null : recTransID)], (err1, _results) => {
+            db.query('INSERT INTO transactions (wallet_ID, category_ID, type, amount, note, transaction_date, recurring_transaction_ID) VALUES (?, ?, ?, ?, ?, COALESCE(?, CURRENT_DATE), ?)',[wallet_ID, category_ID, type, amount, (!note ? null : note), (transaction_date === undefined || transaction_date === null ? null : transaction_date), (!recTransID ? null : recTransID)], (err1, _results) => {
                 if (err1) {
                     return res.status(500).json({error: 'Database query error'});
                 }
@@ -99,17 +99,17 @@ router.post('/', tokenCheck ,(req, res) => {
 
 router.put('/:id', tokenCheck ,(req, res) => {
     const transID = req.params.id;
-    const {walletID, categoryID, type, amount, note, date, recTransID} = req.body
+    const {wallet_ID, category_ID, type, amount, note, transaction_date, recTransID} = req.body
 
-    if (!transID || !walletID || !categoryID || !type || !amount) {
-        return res.status(400).json({error: 'Missing required fields'});
+    if (!transID || !wallet_ID || !category_ID || !type || !amount || !transaction_date) {
+        return res.status(400).json({error: 'EE Missing required fields'});
     }
 
     if (type !== "income" && type !== "expense") {
         return res.status(400).json({error: 'Incorrect transaction type!'});
     }
 
-    db.query('SELECT * FROM wallets WHERE user_ID=? AND ID=?', [req.user.ID, walletID], (err0, results0) => {
+    db.query('SELECT * FROM wallets WHERE user_ID=? AND ID=?', [req.user.ID, wallet_ID], (err0, results0) => {
         if (err0) {
             return res.status(500).json({error: 'Database query error'});
         }
@@ -118,7 +118,7 @@ router.put('/:id', tokenCheck ,(req, res) => {
             return res.status(404).json({error: 'Associated wallet not found!'});
         }
 
-        db.query('SELECT * FROM categories WHERE ID=?', [categoryID], (err, results) => {
+        db.query('SELECT * FROM categories WHERE ID=?', [category_ID], (err, results) => {
             if (err) {
                 return res.status(500).json({error: 'Database query error'});
             }
@@ -137,16 +137,16 @@ router.put('/:id', tokenCheck ,(req, res) => {
                 }
 
                 const updates = ['wallet_ID=?', 'category_ID=?', 'type=?', 'amount=?'];
-                const params = [walletID, categoryID, type, amount];
+                const params = [wallet_ID, category_ID, type, amount];
 
                 if (note !== undefined) {
                     updates.push('note=?');
                     params.push(note);
                 }
 
-                if (date !== undefined) {
+                if (transaction_date !== undefined) {
                     updates.push('transaction_date = ?');
-                    params.push(date);
+                    params.push(transaction_date);
                 }
 
                 if (recTransID !== undefined) {
